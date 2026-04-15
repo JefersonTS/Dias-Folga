@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Calendário de Escala</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .legenda {
+      margin-top: 15px;
+    }
+
+    .box {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      margin-right: 5px;
+    }
+
+    .trabalho {
+      background-color: #ff7a7a;
+      color: white;
+    }
+
+    .folga {
+      background-color: #a8d8ff;
+      color: black;
+    }
+
+    .hoje {
+      border: 3px solid black;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 20px auto;
+    }
+
+    td, th {
+      border: 1px solid #ccc;
+      padding: 8px;
+      width: 90px;
+      height: 70px;
+    }
+
+    .mes {
+      margin-bottom: 40px;
+    }
+
+    .controls {
+      margin-top: 20px;
+    }
+
+.mes {
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: aparecer 0.5s ease forwards;
+}
+
+@keyframes aparecer {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+td {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+td:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.hoje {
+  border: 3px solid black;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0,0,0,0.5); }
+  70% { box-shadow: 0 0 0 10px rgba(0,0,0,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+}
+  </style>
+</head>
+<body>
+
+<h2>Calendário - Dia Sim / Dia Não</h2>
+
+<div class="legenda">
+  <span class="box trabalho"></span> Trabalho
+  &nbsp;&nbsp;
+  <span class="box folga"></span> Folga
+  &nbsp;&nbsp;
+  <span style="border:2px solid black; padding:2px;">Hoje</span>
+</div>
+
+<div class="controls">
+  <label>Hoje é: </label>
+  <select id="tipoHoje">
+    <option value="trabalho">Trabalho</option>
+    <option value="folga">Folga</option>
+  </select>
+
+  <button onclick="gerarCalendarios()">Gerar</button>
+</div>
+
+<div id="container"></div>
+
+<script>
+function gerarCalendarios() {
+  const container = document.getElementById("container");
+  container.innerHTML = "";
+
+  const tipoHoje = document.getElementById("tipoHoje").value;
+  const hoje = new Date();
+
+  for (let m = 0; m < 6; m++) {
+
+    const dataBase = new Date(hoje.getFullYear(), hoje.getMonth() + m, 1);
+    const ano = dataBase.getFullYear();
+    const mes = dataBase.getMonth();
+
+    const primeiroDia = new Date(ano, mes, 1).getDay();
+    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+    const divMes = document.createElement("div");
+    divMes.classList.add("mes");
+
+    const titulo = document.createElement("h3");
+    titulo.innerText = dataBase.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+
+    const tabela = document.createElement("table");
+
+    tabela.innerHTML = `
+      <thead>
+        <tr>
+          <th>Dom</th>
+          <th>Seg</th>
+          <th>Ter</th>
+          <th>Qua</th>
+          <th>Qui</th>
+          <th>Sex</th>
+          <th>Sáb</th>
+        </tr>
+      </thead>
+    `;
+
+    const tbody = document.createElement("tbody");
+
+    let diaAtual = 1;
+
+    for (let i = 0; i < 6; i++) {
+      let linha = document.createElement("tr");
+
+      for (let j = 0; j < 7; j++) {
+        let celula = document.createElement("td");
+
+        if (i === 0 && j < primeiroDia) {
+          celula.innerHTML = "";
+        } else if (diaAtual > diasNoMes) {
+          break;
+        } else {
+          celula.innerHTML = diaAtual;
+
+          let dataAtual = new Date(ano, mes, diaAtual);
+          let diff = Math.floor((dataAtual - hoje) / (1000 * 60 * 60 * 24));
+
+          let ehTrabalho;
+
+          if (tipoHoje === "trabalho") {
+            ehTrabalho = diff % 2 === 0;
+          } else {
+            ehTrabalho = diff % 2 !== 0;
+          }
+
+          if (ehTrabalho) {
+            celula.classList.add("trabalho");
+            celula.innerHTML += "<br>Trabalho";
+          } else {
+            celula.classList.add("folga");
+            celula.innerHTML += "<br>Folga";
+          }
+
+          // 🔥 destacar o dia atual
+          if (
+            dataAtual.getDate() === hoje.getDate() &&
+            dataAtual.getMonth() === hoje.getMonth() &&
+            dataAtual.getFullYear() === hoje.getFullYear()
+          ) {
+            celula.classList.add("hoje");
+          }
+
+          diaAtual++;
+        }
+
+        linha.appendChild(celula);
+      }
+
+      tbody.appendChild(linha);
+    }
+
+    tabela.appendChild(tbody);
+    divMes.appendChild(titulo);
+    divMes.appendChild(tabela);
+    container.appendChild(divMes);
+  }
+}
+
+// já gera automaticamente ao abrir
+gerarCalendarios();
+</script>
+
+</body>
+</html>
